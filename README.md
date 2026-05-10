@@ -1,56 +1,35 @@
-# ReCloud
+# ReCloud — Documentation (Public)
 
-**Advanced AI orchestration platform that transforms coding assistants into autonomous workflow engines**
+**ReCloud** turns a coding assistant into an orchestrated workflow layer: a **desktop tray app**, a **local API**, and a **Model Context Protocol (MCP)** bridge so tools, policies, and hybrid execution stay consistent across your IDE and your machine.
 
-Welcome to ReCloud - a revolutionary three-tier architecture that elevates standard AI assistants to enterprise-grade autonomous workflow orchestration systems. Whether you're a developer seeking sophisticated tool integration, an administrator managing complex deployments, or an organization requiring advanced AI capabilities, this documentation provides comprehensive guidance for the entire ReCloud ecosystem.
+This folder is the **source copy** for documentation published at **[github.com/slopman/ReCloud](https://github.com/slopman/ReCloud)**. It is written for **operators and integrators** — not internal implementation detail. A separate **deep technical** edition may be added later.
 
-## What's Inside
+## Start here
 
-* **👨‍💻** [**User Guide**](getting-started.md) - Learn how to use ReCloud, configure agents, and execute complex workflows
-* **👨‍💼** [**Admin Manual**](admin-overview.md) - Master system administration, deployment, and monitoring
-* **🔧** [**Technical Reference**](architecture.md) - Deep dive into architecture, APIs, components, and development
-* **🧪** [**Testing & Security**](testing.md) - Understand our testing strategy and security measures
-* **🔍** [**Troubleshooting**](common-issues.md) - Quick solutions to common issues and error resolution
+| Document | Purpose |
+|----------|---------|
+| [SUMMARY.md](./SUMMARY.md) | Map of all topics |
+| [getting-started.md](./getting-started.md) | Install order and first run |
+| [architecture.md](./architecture.md) | High-level system shape |
+| [configuration.md](./configuration.md) | Environment and settings |
+| [core-components.md](./core-components.md) | What each major piece does |
+| [api-reference.md](./api-reference.md) | RC-API surface (conceptual) |
+| [tools-catalog.md](./tools-catalog.md) | Tools and activation |
+| [deployment.md](./deployment.md) | Running in dev vs packaged |
+| [admin-overview.md](./admin-overview.md) | Day-2 operations |
+| [security.md](./security.md) | Keys, trust boundaries |
+| [testing.md](./testing.md) | Smoke checks |
+| [faq.md](./faq.md) | Common questions |
+| [links.md](./links.md) | Repositories and references |
+| [plugin-development.md](./plugin-development.md) | Extensibility overview |
+| [PUBLISHING.md](./PUBLISHING.md) | How to sync these files to GitHub |
 
-## Key Features at a Glance
+**Not included here:** grant or funding materials.
 
-✅ **Autonomous Workflows** - Transform simple prompts into complex multi-step AI orchestrations\
-🔄 **Hybrid Execution** - Intelligent routing between remote AI processing and local hardware acceleration\
-🎯 **IDE Integration** - Seamless integration with modern IDEs through Model Context Protocol\
-⚙️ **Dynamic Configuration** - Runtime agent behavior adaptation through policy-based directives\
-🛡️ **Enterprise Security** - Comprehensive authentication, validation, and access control\
-📊 **Advanced Monitoring** - Real-time performance tracking and system health analytics
+## What ReCloud is (one paragraph)
 
-## System Architecture
+Cursor (or another MCP client) talks to a **stdio MCP server** that exposes ReCloud tools. That server coordinates with a **local RC-API** for workflows, models, and catalog data. The **tray application** holds credentials safe enough for desktop use, reflects API health, and keeps your IDE’s MCP config pointed at the bundled server — so you do not hand-edit fragile paths.
 
-```mermaid
-graph TB
-    subgraph "User Interface Layer"
-        UI[Desktop Application<br/>System Orchestrator]
-    end
+## License & contributions
 
-    subgraph "Logic Layer"
-        MCP[MCP Server<br/>Tool Interface]
-    end
-
-    subgraph "Service Layer"
-        API[REST API Server<br/>Workflow Engine]
-    end
-
-    subgraph "External Services"
-        GEMINI[Google Gemini AI]
-        FS[(File System)]
-        CURSOR[Cursor IDE<br/>Client]
-    end
-
-    CURSOR --> UI
-    UI --> MCP
-    MCP --> API
-    API --> GEMINI
-    MCP --> FS
-    API --> FS
-```
-
-***
-
-_Start with the_ [_Quick Start Guide_](getting-started.md) _or jump directly to your area of interest using the navigation menu._
+Follow the license and contribution guidelines in the main **ReCloud** repository when you publish these files there.
