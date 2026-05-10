@@ -1,42 +1,39 @@
 # Configuration
 
-User-visible configuration falls into **four buckets**: RC-API deployment, tray storage, MCP env vars in `mcp.json`, and optional **behavior policies** passed into the MCP process.
+## RC_API_KEY (Bearer)
 
-## RC-API deployment
+- Issued / validated by **RC-API** for your deployment.
+- **Tray** persists it and injects into **`mcp.json`** for the **`RC`** MCP server:  
+  `env.RC_API_KEY`, and commonly **`MCP_CLIENT=cursor`** for parity with reference Electron config.
+- MCP uses the same key in **`Authorization: Bearer …`** when calling **`http://localhost:3001/tools/list-all`** and **`/tools/execute`** (default base URL is configured in MCP code—keep MCP and API ports aligned).
 
-Configure RC-API using that project’s own `.env` / config (database URLs, model provider keys, listen host/port). Public docs do not duplicate every RC-API flag — treat RC-API as the **authority** for server-side secrets.
+## Cursor `mcp.json`
 
-## Tray application
+Reference shape (paths must be **absolute** on the user machine):
 
-Typical persisted settings (exact UI labels vary by build):
+- **`mcpServers.RC`**: `command` + `args` pointing at **`server_workflow.js`** inside the **bundled** `mcp_server_dist` (or dev equivalent).
+- **Env** at minimum: **`RC_API_KEY`**, **`MCP_CLIENT`** as needed.
 
-- **RC API key** — validated against RC-API before save.  
-- **Cursor user directory** — folder that contains `mcp.json` (e.g. stable Cursor vs nightly paths).  
-- **Tool activation choices** — which catalog tools are enabled for your session.  
-- **Constitution / policy presets** — profiles that influence injected rules (wording depends on product version).
+Tray updates **`RC`** only; other servers in the file are preserved.
 
-## MCP (`mcp.json`) — what Cursor needs
+## Constitution profiles (tray UI)
 
-Cursor expects an MCP server definition. For parity with the reference tray behavior, the server entry is commonly named **`RC`** and includes:
+Stored in the tray app settings; when saved, tray fetches blocks from RC-API and writes:
 
-| Field | Purpose |
-|-------|---------|
-| `command` | `node` (or your chosen runtime) |
-| `args` | Absolute path to the **bundled** workflow server script shipped with the tray/installer |
-| `env.RC_API_KEY` | Same key RC-API accepts for your user |
-| `env.MCP_CLIENT` | Client hint (e.g. `cursor`) where the stack expects it |
+- **`<cursorUserConfigDir>/rules/recloud-behavior.mdc`**
 
-Paths must be **absolute** so Cursor can start the server regardless of workspace cwd.
+Policies align with RC-API routes such as **`/rules/base`**, **`/rules/tool_policy/...`**, **`/rules/behavior_profile/...`**, **`/rules/prompt_policy/...`** (exact set as implemented in tray + API).
 
-**Important:** Do not log or commit `mcp.json` with live secrets.
+## Tool activation
 
-## Optional MCP environment (policies)
+- Tray maintains an **active tools** list for the operator.
+- **Persisted path depends on build:** Electron v2 historically used **`<projectRoot>/.recloud/active_tools.json`**; Tauri line may use **`app_data_dir/.../ReCloud/active_tools.json`**. Ensure the MCP bundle you ship reads the same location.
 
-Depending on version, the MCP server may honor environment variables that select **tool usage**, **agent behavior**, and **prompt optimization** profiles. Defaults are conservative; adjust only when you understand the effect on automation aggressiveness.
+## RC-API server env
 
-## Ports and URLs
+Configure in **RC-API** repo: model keys, listen port, DB if any, upload helpers, etc.—not duplicated here.
 
-- RC-API is normally reached at a **local HTTP** base URL configured in your environment.  
-- MCP uses **stdio** — it does not “listen on a port” for IDE traffic. Do not use arbitrary TCP checks against MCP as a health signal for the API.
+## Related
 
-See [security.md](./security.md) for key handling practices.
+- [getting-started.md](getting-started.md)  
+- [security.md](security.md)  

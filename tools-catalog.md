@@ -1,25 +1,26 @@
 # Tools catalog
 
-## What operators see
+## Where tools live
 
-RC-API maintains a **catalog** of tools (names, descriptions, parameters, execution characteristics). The tray UI (or future admin UI) lets you **activate** a subset suitable for your workspace or policy.
+- **RC-API** ships tool definitions as **`*.public.mdc`** (interface/metadata) and **`*.private.mdc`** (workflow / steps) under its settings tree.
+- In the reference repo there are **75** public catalog entries; the split by **`execution_target`** changes when you edit specs (recent snapshot: **~64 remote**, **~8 local**, **~2 hybrid**, **~1 local_async**).
 
-## Why activation exists
+## How Cursor sees them
 
-Not every installed capability should be exposed to every agent session. Activation narrows attack surface and reduces noise in model context.
+- MCP exposes **one** tool: **`recloud`**.
+- Each catalog **`name`** becomes a **`subcommand`** value.
+- Discovery: MCP loads **`GET /tools/list-all`** (authorized) and exposes manifest/help resources for agents.
 
-## How MCP relates
+## Activation
 
-The MCP server discovers what to expose based on the combination of **catalog data from RC-API** and **locally persisted activation**. If they disagree, reload MCP / Cursor after changing activation.
+- Operators enable/disable tools in the **tray**; an **`active_tools`** JSON file is written so the MCP server can filter registration (implementation-specific path—see [configuration.md](configuration.md)).
 
-## Hybrid execution reminder
+## Local execution
 
-Some tools run **locally** (fast OS-adjacent work); others **proxy to RC-API** (model-backed or centralized policy). User-facing docs should describe **latency and data exit** expectations per tool category where relevant.
+- Some subcommands map to **Node handlers inside the MCP process** (e.g. QR, chart, system metrics).
+- Others run **remote workflows** on RC-API via **`POST /tools/execute`**.
+- **`local_graph`** agents are optional definitions under **`~/.recloud/agents/`**.
 
-## Support workflow
+## Docs discipline
 
-When users report a missing tool:
-
-1. Confirm it exists in RC-API catalog for their key.  
-2. Confirm activation in tray.  
-3. Confirm MCP / Cursor reload after changes.
+This page intentionally does **not** duplicate a giant tool-by-tool marketing list—that drifts from code. Use **`/tools/list-all`** or the MCP **`recloud://tool_manifest`** resource as the live enumeration.

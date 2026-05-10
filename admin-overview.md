@@ -1,29 +1,25 @@
-# Administrator overview
+# Admin overview
 
-Tasks operators repeat after install.
+## Day-to-day
 
-## Health
+- Confirm **RC-API** answers **`GET /health`**.
+- Confirm tray status matches API policy (many builds use **API-only** tray coloring).
+- After key rotation: update tray → rewrite **`mcp.json`** → restart Cursor MCP.
 
-- Hit RC-API **health** from the same host as the tray when debugging “agents can’t run tools.”  
-- Watch tray **API status** — when implementations tie tray color to API-only checks, treat MCP separately (stdio ≠ TCP listener).
+## Cursor folders
 
-## Keys & rotation
+Users may use **stable / nightly / beta** Cursor paths—each has its own **`mcp.json`**. Point tray at the active one after IDE updates.
 
-- Rotate **`RC_API_KEY`** at RC-API first, then update tray storage, then rewrite MCP env (tray “save key” flow or manual `mcp.json` edit), then restart Cursor.  
-- Never paste keys into public chats or tickets.
+## Constitution file
 
-## Cursor config directories
-
-Users may run stable, beta, or nightly Cursor builds — each may use a different folder for `mcp.json`. If tools disappear after an IDE upgrade, re-point the tray at the active folder.
+- Expect **`recloud-behavior.mdc`** under **`<cursor-dir>/rules/`** after saving profile in tray.
+- If RC-API is down, tray may write a **minimal fallback**—check tray logs.
 
 ## Tool activation drift
 
-If agents report “tool missing,” verify:
+If agents miss tools: verify catalog on API, activation list, MCP restart, and that **`active_tools`** path matches what the shipped MCP reads.
 
-1. Tool enabled in tray/catalog UI.  
-2. MCP restarted / Cursor reloaded.  
-3. RC-API catalog lists the tool for your key.
+## Related
 
-## Updates
-
-Update tray + MCP bundle + RC-API together when release notes say **breaking** catalog or schema changes.
+- [configuration.md](configuration.md)  
+- [testing.md](testing.md)  

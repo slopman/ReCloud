@@ -1,25 +1,23 @@
-# Plugin & extension development (overview)
+# Plugin development
 
-This section is intentionally **high-level**. It explains **where** extensibility lives without prescribing internal module names.
+## Adding or changing tools
 
-## Tool specifications
+1. Add or edit **`*.public.mdc`** and **`*.private.mdc`** in **RC-API** under the settings tree used by **`tools_catalog`**.
+2. Ensure **`execution_target`** is correct:
+   - **`remote`** — workflow runs on RC-API via **`POST /tools/execute`** (typical).
+   - **`local` / `hybrid` / `local_async`** — requires a **matching handler** in **ReCloud_app `ToolDispatcher`** or an approved pipeline (`local_pipeline`, graph agent, etc.).
+3. Reload catalog (hot reload if enabled) and restart MCP so **`/tools/list-all`** sees changes.
 
-New capabilities usually arrive as **declarative tool definitions** consumed by RC-API and surfaced through the catalog. Expect schemas, validation, and execution targets (local vs remote).
+## Naming
 
-## Local execution
+- **`name`** in public config becomes MCP **`subcommand`**—keep stable for agents.
 
-Tools marked for local execution rely on the MCP host environment (filesystem access, OS utilities, etc.). Follow least privilege: validate paths, avoid arbitrary shell, document required binaries.
+## Testing
 
-## Remote execution
+- Hit **`GET /tools/list-all`** with Bearer key.
+- Invoke **`recloud`** from Cursor with the new subcommand and minimal parameters.
 
-Tools that delegate to RC-API must respect authentication, timeouts, and payload limits. Prefer idempotent steps where possible so agents can retry safely.
+## Related
 
-## IDE-facing surface
-
-The MCP server should remain a **narrow facade**: adding tools should not require Cursor-specific forks if you stay within MCP semantics.
-
-## Contributing
-
-When opening PRs: describe **operator impact** (new env vars, migrations, tray actions) — not only code structure.
-
-For contribution mechanics, see the main repository’s `CONTRIBUTING` when published.
+- [tools-catalog.md](tools-catalog.md)  
+- [api-reference.md](api-reference.md)  

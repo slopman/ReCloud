@@ -1,35 +1,24 @@
 # Deployment
 
-## Development layout
+## Development
 
-Typical pattern:
+Each component has its own **`package.json`**:
 
-1. Run **RC-API** from its repo with local env files.  
-2. Run **ReCloud_app** MCP bundle via Cursor pointing at your dev path **or** via tray dev mode — pick **one** source of truth for the script path.  
-3. Run **tray** in dev to iterate UI; confirm it writes `mcp.json` entries you expect.
+1. **RC-API** — install deps, configure `.env`, start dev server (port per project config).
+2. **ReCloud_app** — build MCP bundle; tray or Cursor points **`node`** at **`server_workflow.js`**.
+3. **Tray** — Electron or Tauri dev scripts; ensure **`mcp_server_dist`** (or symlink/copy from ReCloud_app **`dist`**) matches what **`mcp.json`** references.
 
-Avoid pointing Cursor at a stale build artifact while RC-API runs from source — mismatched versions are the most common “everything 500s” issue.
+There is **no** canonical Docker Compose in the reference **rc-book** tree—do not rely on copy-paste AWS/GCP YAML from older docs unless you added it yourself.
 
-## Packaged tray (AppImage / deb / rpm)
+## Production-ish desktop
 
-Production tray builds **bundle** resources such as:
+- Package tray (**AppImage**, **deb**, **rpm**, etc.) with **`bundle.resources`** (Tauri) or equivalent so **`mcp_server_dist`** and tray icons ship beside the binary.
+- **`mcp.json`** must use **absolute** paths to the bundled **`server_workflow.js`**.
 
-- Tray status icons and animations  
-- The MCP server distribution folder referenced by `mcp.json`
+## RC-API production
 
-After packaging:
+Standard Node guidance: process manager, secrets via env, TLS if exposed beyond localhost, backups if you add databases.
 
-- Confirm **`resource_dir()`-relative paths** resolve on disk (inspect the package contents once per target format).  
-- Confirm Cursor launches **`node` + bundled script** without referencing developer machine paths.
+## Compatibility
 
-## RC-API in production
-
-Follow standard Node service practice:
-
-- Process supervisor (systemd, Docker, etc.)  
-- Secrets via env or secret manager — never in shell history on shared hosts  
-- HTTPS termination if exposed beyond localhost  
-
-## Compatibility matrix habit
-
-Record **one row per release**: tray version ↔ MCP bundle version ↔ minimum RC-API version. Operators thank you.
+Document **which commit/tag** of RC-API matches which MCP bundle and tray build when you cut releases.

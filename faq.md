@@ -1,27 +1,35 @@
 # FAQ
 
-## Cursor says MCP failed to spawn
+## What is the MCP tool shape?
 
-- Confirm **`node`** is on `PATH` for GUI apps (macOS / Linux launchers sometimes differ from your terminal).  
-- Confirm `args` in `mcp.json` point to an **existing** bundled script (absolute path).  
-- Open Cursor logs / MCP output — stderr usually states missing module or bad path.
+Cursor exposes **one** MCP tool: **`recloud`**. Payload:
 
-## Tray shows unhealthy while MCP “works”
+```json
+{
+  "subcommand": "<tool_name_from_catalog>",
+  "parameters": { }
+}
+```
 
-Many builds intentionally reflect **RC-API reachability** in the tray first. MCP stdio does not imply API health — fix API URL, firewall, or key rejection.
+Names come from **`GET /tools/list-all`** / MCP manifest—not `@recloud` pseudo-syntax in chat unless your client maps it that way.
 
-## Tools missing after restart
+## Do I put Gemini in `mcp.json`?
 
-Reload MCP servers in Cursor and verify tool activation in the tray. Ensure you edited the **`RC`** entry Cursor actually loads.
+**No.** **`RC_API_KEY`** authorizes **your RC-API**. Gemini keys belong to **RC-API** configuration.
 
-## Can I run without the tray?
+## Tray red but MCP “works”
 
-Yes, **if** you manually maintain `mcp.json`, keys, and optional policy env vars. The tray exists to reduce mistakes.
+Tray may reflect **only API health**. Fix RC-API URL, key, or firewall—not MCP TCP (stdio MCP does not listen for IDE traffic on a custom diagnostic port).
 
-## Where are secrets stored?
+## “Tool not found”
 
-Desktop tray apps store settings locally (implementation-specific). Treat the machine as trusted boundary; use disk encryption and OS account controls.
+- Subcommand must match catalog **`name`** exactly.
+- Reload MCP after catalog or activation changes.
 
-## Is Grant documentation here?
+## Where are workflows defined?
 
-No. Public docs intentionally omit funding proposals.
+In RC-API **`*.private.mdc`** (and related config); **`execution_target`** in **`*.public.mdc`** drives MCP routing.
+
+## Grant proposal?
+
+Removed from this book—out of scope for operators.

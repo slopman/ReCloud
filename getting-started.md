@@ -1,35 +1,43 @@
 # Getting started
 
-This guide assumes you run **RC-API**, **ReCloud tray**, and **Cursor** on the same machine. Exact commands live in each component’s repository; here we only fix the **order** and **contracts**.
+## What you are starting
+
+Three pieces (usually cloned from the same monorepo or sibling repos):
+
+1. **RC-API** — Express/TS HTTP API (`/health`, `/tools/list-all`, `/tools/execute`, rules endpoints, …). Listens on a configured port (often **3001** in dev).
+2. **ReCloud_app** — MCP server entry (**`server_workflow.js`** after build): **one** MCP tool named **`recloud`**; each capability is a **subcommand** matching a catalog tool name.
+3. **Tray app** — Electron (**ReCloudTrayApp_v2**) and/or **Tauri** build: stores **RC API key**, picks Cursor config dir, writes **`mcp.json`** (`RC` server), can write **`.cursor/rules/recloud-behavior.mdc`**.
 
 ## Prerequisites
 
-- **Node.js** (LTS) — for running RC-API and the MCP server entrypoint referenced from Cursor.  
-- **Cursor** (or another MCP-capable client) with access to your user config directory (typically `~/.cursor`).  
-- A valid **ReCloud API key** issued for your RC-API deployment (`RC_API_KEY`).
+- **Node.js** (LTS) for RC-API and MCP.
+- **Cursor** (or another MCP client).
+- **RC_API_KEY** valid for your RC-API deployment (tray stores it; MCP gets it via `mcp.json` env).
 
-## Recommended startup order
+Gemini (or other model keys) are configured **on the RC-API side**, not by replacing `RC_API_KEY` with a Gemini key.
 
-1. **Start RC-API**  
-   Local HTTP service (default expectations in docs assume something like `http://localhost:3001`; align ports with your deployment).
+## Order of operations
 
-2. **Start the ReCloud tray application**  
-   Enter or verify the API key, choose the Cursor user folder when prompted, and let the app refresh MCP configuration.
+1. Configure and start **RC-API** (see that package’s `.env.example` / README).
+2. Build or copy the **MCP bundle** your tray expects under its resources (`mcp_server_dist` pattern).
+3. Start the **tray**, enter the API key, select the folder that contains **`mcp.json`** (e.g. `~/.cursor`).
+4. **Restart Cursor** (or reload MCP) so the **`RC`** server entry is picked up.
+5. In the agent, call the MCP tool **`recloud`** with JSON shaped as:
 
-3. **Restart Cursor** (or reload MCP servers)  
-   So Cursor picks up the updated `mcp.json` entry.
+```json
+{
+  "subcommand": "summarizeText",
+  "parameters": { }
+}
+```
 
-4. **Use tools from the agent**  
-   Tools exposed through MCP should delegate to RC-API according to each tool’s execution mode (local vs remote).
+Exact parameters depend on the tool; manifest/help resources are exposed by the MCP server (`recloud://tool_manifest` pattern).
 
-## First-time checklist
+## Tray status icon
 
-- [ ] RC-API responds on its **health** endpoint.  
-- [ ] Tray shows **healthy API** status (green vs red vs connecting — depends on your tray build).  
-- [ ] `mcp.json` contains a **`RC`** server entry pointing at the bundled workflow server script and passes **`RC_API_KEY`** (and **`MCP_CLIENT`** where applicable).  
-- [ ] Cursor lists the ReCloud MCP server without spawn errors.
+Tray implementations may show **API connectivity** (e.g. polling `/health`). That is independent of MCP stdio—do not infer MCP health from arbitrary TCP ports.
 
-## Where to read next
+## Next
 
-- [configuration.md](./configuration.md) — keys and paths  
-- [faq.md](./faq.md) — when something fails silently  
+- [configuration.md](configuration.md) — keys and files on disk  
+- [faq.md](faq.md) — MCP tool shape and common failures  

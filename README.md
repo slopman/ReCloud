@@ -1,35 +1,52 @@
-# ReCloud — Documentation (Public)
+# ReCloud
 
-**ReCloud** turns a coding assistant into an orchestrated workflow layer: a **desktop tray app**, a **local API**, and a **Model Context Protocol (MCP)** bridge so tools, policies, and hybrid execution stay consistent across your IDE and your machine.
+**Local-first AI orchestration:** a **desktop tray app**, **RC-API** (HTTP workflow engine + catalog), and a **stdio MCP server** so Cursor talks to one tool surface while execution splits between your machine and the API.
 
-This folder is the **source copy** for documentation published at **[github.com/slopman/ReCloud](https://github.com/slopman/ReCloud)**. It is written for **operators and integrators** — not internal implementation detail. A separate **deep technical** edition may be added later.
+Documentation in this book matches the **reference codebase layout** (RC-API, ReCloud_app MCP bundle, ReCloudTrayApp / Tauri tray). It avoids fictional infra (no grant materials, no placeholder communities).
 
-## Start here
+## What's inside
 
-| Document | Purpose |
-|----------|---------|
-| [SUMMARY.md](./SUMMARY.md) | Map of all topics |
-| [getting-started.md](./getting-started.md) | Install order and first run |
-| [architecture.md](./architecture.md) | High-level system shape |
-| [configuration.md](./configuration.md) | Environment and settings |
-| [core-components.md](./core-components.md) | What each major piece does |
-| [api-reference.md](./api-reference.md) | RC-API surface (conceptual) |
-| [tools-catalog.md](./tools-catalog.md) | Tools and activation |
-| [deployment.md](./deployment.md) | Running in dev vs packaged |
-| [admin-overview.md](./admin-overview.md) | Day-2 operations |
-| [security.md](./security.md) | Keys, trust boundaries |
-| [testing.md](./testing.md) | Smoke checks |
-| [faq.md](./faq.md) | Common questions |
-| [links.md](./links.md) | Repositories and references |
-| [plugin-development.md](./plugin-development.md) | Extensibility overview |
-| [PUBLISHING.md](./PUBLISHING.md) | How to sync these files to GitHub |
+| Area | Doc |
+|------|-----|
+| First run | [getting-started.md](getting-started.md) |
+| Shape of the system | [architecture.md](architecture.md) |
+| Keys, `mcp.json`, rules file | [configuration.md](configuration.md) |
+| Parts in plain language | [core-components.md](core-components.md) |
+| HTTP surface | [api-reference.md](api-reference.md) |
+| Tools & activation | [tools-catalog.md](tools-catalog.md) |
+| Ops | [admin-overview.md](admin-overview.md), [deployment.md](deployment.md) |
+| Safety | [security.md](security.md) |
+| Smoke checks | [testing.md](testing.md) |
+| Extending tools | [plugin-development.md](plugin-development.md) |
+| Troubleshooting | [faq.md](faq.md) |
+| Canonical links | [links.md](links.md) |
 
-**Not included here:** grant or funding materials.
+## Architecture (high level)
 
-## What ReCloud is (one paragraph)
+```mermaid
+graph TB
+  subgraph desktop [Desktop]
+    TRAY[Tray app]
+  end
+  subgraph ide [IDE]
+    CURSOR[Cursor MCP client]
+  end
+  subgraph runtime [Same or adjacent host]
+    MCP[MCP server stdio]
+    API[RC-API HTTP]
+  end
+  subgraph external [Providers]
+    GEMINI[Gemini via RC-API config]
+    FS[(Filesystem)]
+  end
 
-Cursor (or another MCP client) talks to a **stdio MCP server** that exposes ReCloud tools. That server coordinates with a **local RC-API** for workflows, models, and catalog data. The **tray application** holds credentials safe enough for desktop use, reflects API health, and keeps your IDE’s MCP config pointed at the bundled server — so you do not hand-edit fragile paths.
+  TRAY -->|writes mcp.json, keys, rules .mdc| CURSOR
+  CURSOR <-->|MCP stdio| MCP
+  TRAY -->|health / settings| API
+  MCP -->|Bearer RC_API_KEY /tools/execute| API
+  MCP --> FS
+  API --> GEMINI
+  API --> FS
+```
 
-## License & contributions
-
-Follow the license and contribution guidelines in the main **ReCloud** repository when you publish these files there.
+Start with [getting-started.md](getting-started.md).

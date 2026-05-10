@@ -1,28 +1,24 @@
 # Security
 
-## Threat model (plain language)
+## Threat model (short)
 
-ReCloud connects **your IDE** ↔ **local services** ↔ optional **cloud models**. Assume:
+- **Developer workstation:** whoever controls the OS user can read **`mcp.json`**, tray storage, and **`RC_API_KEY`**.
+- **RC-API:** if bound to localhost only, network exposure is limited; if remote, use **TLS + auth** like any internal HTTP service.
+- **Local tools:** MCP handlers may access filesystem and OS APIs—only enable tools you trust.
 
-- Anyone with access to your user account can read desktop-stored keys and `mcp.json`.  
-- RC-API must be protected if it listens beyond localhost.  
-- Supply-chain trust applies to **Node**, **Cursor**, and ReCloud packages you install.
+## Keys
 
-## API keys
+- **`RC_API_KEY`**: rotate on compromise; never commit to git or paste into public tickets.
+- **Model provider keys**: stay on **RC-API** env / secret store—not in Cursor chat logs.
 
-- **`RC_API_KEY`** authorizes calls to **your** RC-API deployment — rotate on leak or staff change.  
-- Model provider keys belong in **RC-API** server configuration, not in public repos.  
-- Never commit `.env`, `mcp.json` with live keys, or tray databases.
+## MCP stdio
 
-## MCP & filesystem
+- Traffic is **process-local** between Cursor and MCP—not a substitute for locking down RC-API when exposed.
 
-Local tools may read or transform user files. Run agents only in workspaces you accept could be modified. Prefer backups for destructive workflows.
+## Reporting
 
-## Transport
+Use the security policy on your published GitHub repo when disclosing vulnerabilities.
 
-- MCP with Cursor is typically **stdio** on one machine — not encrypted network transit; physical access matters.  
-- If RC-API is remote, use **TLS** and auth as you would for any internal HTTP service.
+## Removed fiction
 
-## Reporting issues
-
-Use the security policy published on **[github.com/slopman/ReCloud](https://github.com/slopman/ReCloud)** when available.
+Older docs claimed enterprise RBAC matrices, mandatory TLS everywhere, TDE, etc. Apply those **only** when you actually deploy them.

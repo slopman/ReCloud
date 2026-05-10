@@ -1,31 +1,38 @@
-# API reference (conceptual)
+# API reference (RC-API)
 
-RC-API exposes HTTP endpoints grouped by **purpose**. Exact paths and payloads evolve — consult your deployed **OpenAPI / route list** or RC-API README for the canonical contract. This page lists **categories** integrators expect.
+This describes the **contract operators rely on**. Exact payloads evolve—always check **`server.ts`** / route modules in **RC-API** for the live list.
 
-## Health & metadata
+## Unauthenticated / public
 
-- **Liveness / readiness** — cheap checks for trays and load balancers.  
-- **Version or build info** — optional; useful when supporting mixed installs.
+- **`GET /health`** — liveness for tray and ops.
 
-## Authentication
+## Authenticated (Bearer **RC_API_KEY**)
 
-- **Key verification** — validates an operator-supplied key against server policy.  
-- **Authenticated requests** — tools and workflows require headers or tokens as documented by your RC-API release.
+Typical patterns (names as in reference tree):
 
-## Tools & catalog
+- **`GET /tools/list-all`** — full catalog + metadata used by MCP to build subcommand list.
+- **`GET /tools/docs`** — aggregated docs where enabled.
+- **`POST /tools/execute`** — primary workflow executor for **`execution_target: remote`** tools (body includes tool name + parameters per handler).
 
-- **List tools** — discovery for UI and MCP synchronization.  
-- **Describe tool** — parameters and constraints for a single tool.  
-- **Execute tool / workflow** — unified execution surface for declarative workflows where deployed.
+## Rules / constitution fragments
 
-## Rules & directives (when enabled)
+Used by tray + MCP constitution assembly, e.g.:
 
-- **Policy fragments** — blocks consumed when assembling agent-facing rules (profiles vary by deployment).
+- **`GET /rules/base`**
+- **`GET /rules/tool_policy/:id`**
+- **`GET /rules/behavior_profile/:id`**
+- **`GET /rules/prompt_policy/:id`**
+- **`GET /rules/latest`** (and related—see RC-API `routes`)
 
-## Files & uploads (when enabled)
+## Files / uploads (when deployed)
 
-- Endpoints for attaching media or documents to workflows — always gated by auth and size limits in production.
+- Upload helpers for large payloads (e.g. Gemini file flows)—see RC-API **`/files/...`** routes if present.
 
----
+## Deprecated mental model
 
-**Integration hint:** MCP routes many calls to RC-API; trays typically validate keys and surface catalog **before** agents invoke heavy endpoints.
+Do not assume dozens of **legacy per-tool POST routes** (e.g. `/analyze-sentiment`) as the primary surface—modern path is **`/tools/execute`** + MDC workflows.
+
+## Related
+
+- [architecture.md](architecture.md)  
+- [configuration.md](configuration.md)  

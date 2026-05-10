@@ -1,10 +1,19 @@
-# Links
+# Links & resources
 
-| Resource | URL |
-|----------|-----|
-| Public documentation hub (sync target) | [github.com/slopman/ReCloud](https://github.com/slopman/ReCloud) |
-| Author / project hub | [slopman.space](https://slopman.space) *(if applicable)* |
+## Canonical
 
-Component repositories may live in private monorepos or separate public repos — add rows here when you publish them.
+- **Public doc hub / repo:** [github.com/slopman/ReCloud](https://github.com/slopman/ReCloud)
 
-**Internal note:** Keep deep-dive (“kitchen sink”) docs **out** of this tree unless you clearly label a subdirectory for maintainers only.
+## Protocols & products
+
+- [Model Context Protocol](https://modelcontextprotocol.io/)
+- [Cursor](https://cursor.com/)
+- [Node.js](https://nodejs.org/)
+
+## AI provider (as used by RC-API)
+
+- [Google AI / Gemini](https://ai.google.dev/)
+
+---
+
+Older versions of this page listed Discord, forums, PostgreSQL/Redis/Kubernetes, etc. Those are **not** part of the reference ReCloud stack documented here—add links back only when they correspond to real deployments you run.

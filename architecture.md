@@ -1,46 +1,46 @@
-# Architecture (overview)
+# Architecture
 
-ReCloud is deliberately split into **three cooperating layers**. This page describes **roles and data flow**, not repository layouts or source files.
-
-```mermaid
-flowchart LR
-  subgraph IDE
-    CURSOR[Cursor / MCP client]
-  end
-  subgraph Desktop
-    TRAY[ReCloud tray app]
-  end
-  subgraph Runtime
-    MCP["MCP server (stdio)"]
-    API["RC-API (HTTP)"]
-  end
-  subgraph External
-    LLM[Model providers]
-    FS[User filesystem]
-  end
-
-  CURSOR <-->|MCP stdio| MCP
-  TRAY -->|health / settings| API
-  TRAY -->|writes MCP config| CURSOR
-  MCP -->|tool calls| API
-  MCP --> FS
-  API --> LLM
-  API --> FS
-```
-
-## Layer responsibilities
+## Layers
 
 | Layer | Role |
 |-------|------|
-| **Tray app** | Desktop control plane: API key storage (desktop-safe), Cursor folder selection, optional MCP lifecycle helpers, **API health** signaling to the user. |
-| **MCP server** | Single stable IDE-facing surface: tools, discovery, and routing between **local** work on the machine and **remote** execution via RC-API. |
-| **RC-API** | Workflow engine, catalog, authentication against your deployment, and coordination with cloud models where configured. |
+| **Tray** | Desktop control plane: API key, Cursor dir, optional MCP lifecycle, constitution **`.mdc`** under `.cursor/rules/`, tray status tied to **RC-API** health in modern builds. |
+| **Cursor** | MCP **client**; launches the MCP process defined in `mcp.json`. |
+| **MCP (`server_workflow`)** | **Stdio** server exposing **`recloud`** tool; loads catalog from **`GET /tools/list-all`**; routes each **subcommand** via **ToolDispatcher** (local handlers vs **`POST /tools/execute`** on RC-API). |
+| **RC-API** | Workflow engine, catalog (**`*.public.mdc`** / **`*.private.mdc`**), auth middleware, model calls as configured. |
 
-## Design principles (public wording)
+## Request path (tools)
 
-- **One MCP entry for the IDE** — avoids duplicating dozens of ad-hoc integrations in Cursor.  
-- **Hybrid execution** — some steps run locally (OS, media, quick utilities); heavier or policy-bound steps go through the API.  
-- **Declarative tools** — behavior is driven by specifications (e.g. workflow/tool configs) rather than hard-coded one-off endpoints everywhere.  
-- **Observable health** — operators should see whether the API is reachable before blaming the model or MCP.
+```mermaid
+sequenceDiagram
+  participant C as Cursor
+  participant M as MCP server
+  participant A as RC-API
 
-For component-level detail without internals, see [core-components.md](./core-components.md).
+  C->>M: tools/call recloud(subcommand, parameters)
+  M->>M: ToolDispatcher.dispatch
+  alt execution_target remote (typical)
+    M->>A: POST /tools/execute (Bearer RC_API_KEY)
+    A-->>M: workflow result
+  else local / hybrid / graph
+    M->>M: local handler or graph engine
+  end
+  M-->>C: MCP result
+```
+
+Tray is **not** in the hot path for each tool call; it prepares **config on disk** and reflects status.
+
+## Catalog source of truth
+
+- Tool list and **`execution_target`** come from RC-API (**75** `*.public.mdc` entries in the reference tree; numbers change as you add/remove tools).
+- MCP registers **one** IDE tool; subcommand enum follows that catalog.
+
+## Constitution / rules
+
+- Tray **writes** assembled rules into **`<cursor-user-dir>/rules/recloud-behavior.mdc`** using fragments fetched from RC-API **`/rules/...`** endpoints.
+- MCP may additionally apply runtime constitution behavior depending on build; the **file-based** path is the operator-visible contract.
+
+## Related
+
+- [core-components.md](core-components.md)  
+- [configuration.md](configuration.md)  
